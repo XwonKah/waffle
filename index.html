@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Glória</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #fdf2f8; 
+            font-family: 'Montserrat', sans-serif;
+            color: #4a1d96; 
+            overflow-x: hidden;
+        }
+
+        .top-gradient {
+            height: 8px;
+            background: linear-gradient(90deg, #ffb6c1, #a855f7);
+        }
+
+        section {
+            min-height: 80vh; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px; 
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-family: 'Caveat', cursive;
+            font-size: 3.2rem; 
+            color: #6a0dad;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .carta {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 15px;
+            box-shadow: 8px 8px 0px #ffb6c1; 
+            max-width: 480px;
+            border: 2px solid #6a0dad;
+            line-height: 1.5;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        
+        .book-section {
+            perspective: 1500px;
+            padding: 40px 0;
+        }
+
+        .book {
+            width: 320px;
+            height: 450px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+        }
+
+        
+        .book.open {
+            transform: rotateY(-180deg);
+        }
+
+        .cover, .page {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            border-radius: 5px 15px 15px 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .cover {
+            background-color: #6a0dad;
+            background-image: linear-gradient(135deg, #6a0dad 0%, #4a1d96 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            transform-origin: left;
+            border: 1px solid #4a1d96;
+        }
+
+        .cover h2 {
+            font-family: 'Caveat', cursive;
+            font-size: 2.2rem;
+            margin: 0;
+        }
+
+        .cover .instrucao {
+            font-size: 0.8rem;
+            position: absolute;
+            bottom: 30px;
+            opacity: 0.8;
+        }
+
+        .page {
+            background: #fffdf5;
+            color: #333;
+            padding: 25px;
+            z-index: 1;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+            line-height: 1.6;
+            font-size: 0.9rem;
+            border: 1px solid #ddd;
+            font-family: 'Montserrat', sans-serif;
+            text-align: justify;
+        }
+
+        .page strong {
+            color: #6a0dad;
+        }
+        
+
+        .conquista-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 6px solid #a855f7;
+            max-width: 450px;
+            margin: 10px 0;
+            box-shadow: 4px 4px 15px rgba(168, 85, 247, 0.1);
+        }
+
+        .texto-cursinho {
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            line-height: 1.2;
+            color: #4a1d96;
+            margin-bottom: 15px;
+        }
+
+        .mensagens-escondidas {
+            font-size: 0.65rem;
+            color: #a855f7;
+            opacity: 0.3; 
+            text-align: center;
+            max-width: 400px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .versiculo {
+            display: block;
+            margin-top: 10px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            color: #6a0dad;
+            text-align: right;
+        }
+        
+        .fotos-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; 
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 140px; 
+            height: 140px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #fff;
+            box-shadow: 0 3px 10px rgba(168, 85, 247, 0.2);
+        }
+
+        .flip-card-front img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .flip-card-back {
+            background-color: #6a0dad;
+            color: white;
+            transform: rotateY(180deg);
+            padding: 12px;
+            box-sizing: border-box;
+            font-family: 'Caveat', cursive;
+            font-size: 1.2rem;
+        }
+
+        .foco {
+            background: #ffb6c1;
+            color: #6a0dad;
+            padding: 1px 4px;
+            font-weight: bold;
+        }
+
+        .btn-surpresa {
+            background: #6a0dad;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+        }
+
+        .footer-note {
+            font-size: 0.8rem;
+            margin-top: 25px;
+            font-style: italic;
+            color: #a855f7;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-gradient"></div>
+
+    <section class="visible">
+        <h1>Oi, Glória...</h1>
+        <div class="carta">
+            <p>Sei que a gente está em momentos diferentes agora, mas meu carinho, minha admiração e minha torcida por você nunca mudaram.</p>
+            <p>Vi o quanto você se esforçou pra passar na faculdade e, sinceramente? <span class="foco">Eu nunca duvidei.</span></p>
+        </div>
+        
+        <div class="fotos-container">
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front"><img src="https://i.imgur.com/HnLLZ84.png" alt="1"></div>
+                    <div class="flip-card-back"><p>Parabéns!</p></div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front"><img src="https://i.imgur.com/rmbsm3y.png" alt="2"></div>
+                    <div class="flip-card-back"><p>Todo esforço valeu a pena!</p></div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front"><img src="https://i.imgur.com/SjIyA1c.png" alt="3"></div>
+                    <div class="flip-card-back"><p>Estou orgulhoso de você!</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="jornada" style="min-height: 70vh;">
+        <div class="conquista-box">
+            <div class="texto-cursinho">
+                Todas aquelas horas no cursinho e a bolsa super pesada que você carregava junto de tudo que aconteceu ano passado... 
+            </div>
+            <p><strong>Você conseguiu, parabéns parabéns parabéns!</strong></p>
+            <span class="versiculo">
+                "E não nos cansemos de fazer o bem, pois no tempo próprio colheremos, se não desanimarmos." <br>
+                — Gálatas 6:9
+            </span>
+        </div>
+
+        <div class="mensagens-escondidas">
+            "Desculpa por te atrasar", "Desculpa por ter feito aquilo antes do casamento e você ter se arrependido", "desculpa pela exaustão e cansaço mental que causei", "desculpa por tudo"
+        </div>
+
+        <div class="book-section">
+            <div class="book" id="myBook" onclick="this.classList.toggle('open')">
+                <div class="cover">
+                    <h2>Para ler...</h2>
+                    <span class="instrucao">Clique para abrir</span>
+                </div>
+                <div class="page">
+                    <p>
+                        Sei que, às vezes, a nossa comunicação pareceu desencontrada e que, no passado, surgiram dúvidas sobre o que era recíproco ou não. Quero que saiba que, da minha parte, muito do que aconteceu foi reflexo de inseguranças minhas e de um jeito mais reservado que eu tinha na época — algo como um 'casulo' em que eu me protegia.
+​Hoje, olhando para trás, vejo o quanto aprendi sobre a vida e sobre mim mesmo ao ver você florescer. Sinto um carinho imenso por cada momento nosso. Se por vezes não demonstrei o que você precisava, não foi por falta de querer, mas por falta de saber como agir naquele momento. Eu queria ser o seu porto seguro, e às vezes, por ser tudo muito novo para mim, eu acabava me perdendo na própria timidez ou no receio de não estar à altura.
+​Não quero que carregue nenhuma dúvida sobre o meu afeto ou sobre o meu desejo de ter te protegido sempre. Meu arrependimento não é sobre o que vivemos, mas por não ter sido, talvez, mais aberto ou corajoso para expressar o que eu sentia lá no início. Você sempre foi incrível, e ver você conquistar o seu espaço na faculdade só confirma a mulher brilhante que eu sempre soube que você era.
+              
+                </div>
+            </div>
+        </div>
+
+        <div class="carta" style="box-shadow: 8px 8px 0px #a855f7; margin-top: 20px;">
+            <p>Lá dentro vai ter momentos cansativos, mas não desista. Você consegue, sei disso. :)</p>
+            <p>🌷 Não é sorte, é quem você é. <span class="foco">Você é brilhante e muito gentil.</span></p>
+        </div>
+    </section>
+
+    <section id="section3" style="min-height: 60vh;">
+        <h1>O mundo é seu.</h1>
+        <div class="carta">
+            <p>Voa alto nessa nova fase. Estarei sempre aqui no cantinho, torcendo demais por cada conquista sua. Você merece o melhor.</p>
+            <button class="btn-surpresa" onclick="celebrar()">Para você sorrir!</button>
+        </div>
+        <div class="footer-note">Feito com carinho.</div>
+    </section>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        function celebrar() {
+            var end = Date.now() + (3 * 1000);
+            var colors = ['#6a0dad', '#ffb6c1', '#ffffff'];
+
+            (function frame() {
+              confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+              confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+              if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+    </script>
+</body>
+</html>
